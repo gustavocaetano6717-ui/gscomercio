@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GS Comércio</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+
+    body {
+      background: #f4f6f8;
+      padding: 20px 340px 20px 20px; /* espaço para o carrinho */
+    }
+
+    /* ===== TOPO ===== */
+    .topo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .logo { height: 60px; }
+
+    .nome-empresa {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .total-compra {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-top: 10px;
+    }
+
+    /* ===== PRODUTOS ===== */
+    .produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card-body { padding: 15px; }
+
+    .tipo { font-size: 14px; color: #777; }
+    .nome { font-size: 16px; font-weight: bold; margin: 8px 0; }
+    .preco { font-size: 18px; font-weight: bold; color: #2e7d32; }
+
+    .quantidade {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quantidade button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 4px;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .quantidade input {
+      width: 50px;
+      text-align: center;
+      padding: 5px;
+    }
+
+    .quantidade input { width: 60px; padding: 5px; }
+
+    /* ===== CARRINHO ===== */
+    .carrinho {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 320px;
+      height: 100vh;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.15);
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .carrinho h2 { margin-bottom: 10px; }
+    .carrinho ul { list-style: none; margin: 15px 0; }
+    .carrinho li { margin-bottom: 8px; font-size: 14px; }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-finalizar { background: #2e7d32; color: #fff; }
+    .btn-limpar { background: #ccc; }
+
+    @media (max-width: 900px) {
+      body { padding-right: 20px; }
+      .carrinho { position: static; width: 100%; height: auto; margin-bottom: 20px; }
+    }
+  
+    .pesquisa {
+      margin-top: 15px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .pesquisa input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+</style>
+</head>
+<body>
+
+  <!-- ===== CARRINHO ===== -->
+  <aside class="carrinho">
+    <h2>Carrinho</h2>
+    <ul id="listaCarrinho"></ul>
+    <p class="total-compra">Total: <span id="total">R$ 0,00</span></p>
+    <button class="btn btn-limpar" onclick="limparCarrinho()">Zerar Carrinho</button>
+    <button class="btn btn-finalizar" onclick="finalizarCompra()">Enviar Pedido no WhatsApp</button>
+  </aside>
+
+  <!-- ===== TOPO ===== -->
+  <header class="topo">
+    <div class="logo-area">
+      <img src="logo.png" class="logo" alt="Logo">
+      <span class="nome-empresa">GS Comércio</span>
+    </div>
+    <h1>Produtos</h1>
+    <div class="pesquisa">
+      <input type="text" id="campoPesquisa" placeholder="Pesquisar produto..." onkeyup="pesquisarProduto()">
+    </div>
+  </header>
+
+  <!-- ===== PRODUTOS ===== -->
+  <section class="produtos">
+
+    <div class="card" data-preco="25.90">
+      <img src="arroz.png" alt="Arroz">
+      <div class="card-body">
+        <div class="tipo">Alimentos</div>
+        <div class="nome">Arroz Tipo 1 Soltinho Pacote 5Kg</div>
+        <div class="preco">R$ 25,90</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-preco="1727,00">
+      <img src="TV.jpg" alt="Smart Tv">
+      <div class="card-body">
+        <div class="tipo">Eletrônicos</div>
+        <div class="nome">Smart Tv Philco 50 P50eaa 4k Led Android Tv Dolby Audio 110v/220v</div>
+        <div class="preco">R$1.727,00</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-preco="13.45">
+      <img src="CARNE MOIDA.PNG" alt="Carne Bovina">
+      <div class="card-body">
+        <div class="tipo">Açougue</div>
+        <div class="nome">Carne Moída Congelada Frigon 500g</div>
+        <div class="preco">R$ 13,45</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-preco="3.50">
+      <img src="deterg.png" alt="Detergente">
+      <div class="card-body">
+        <div class="tipo">Limpeza</div>
+        <div class="nome">Detergente Limpol Jabuticaba 500Ml</div>
+        <div class="preco">R$ 3,50</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-preco="39.90">
+      <img src="camiseta pasica.png" alt="Camiseta">
+      <div class="card-body">
+        <div class="tipo">Vestuário</div>
+        <div class="nome">Camiseta Básica Algodão</div>
+        <div class="preco">R$ 39,90</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-preco="129.90">
+      <img src="fone.png" alt="Fone">
+      <div class="card-body">
+        <div class="tipo">Eletrônicos</div>
+        <div class="nome">Fone De Ouvido Tune Buds 2 Bluetooth Sem Fio Preto Jbl Preto</div>
+        <div class="preco">R$ 129,90</div>
+        <div class="quantidade">
+          <button onclick="alterarQtd(this, -1)">−</button>
+          <input type="number" min="0" value="0" readonly>
+          <button onclick="alterarQtd(this, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <script>
+    function atualizarCarrinho() {
+      const lista = document.getElementById('listaCarrinho');
+      const totalSpan = document.getElementById('total');
+      lista.innerHTML = '';
+
+      let total = 0;
+
+      document.querySelectorAll('.card').forEach(card => {
+        const nome = card.querySelector('.nome').innerText;
+        const preco = parseFloat(card.dataset.preco);
+        const qtd = parseInt(card.querySelector('input').value) || 0;
+
+        if (qtd > 0) {
+          const subtotal = preco * qtd;
+          total += subtotal;
+
+          const li = document.createElement('li');
+          li.textContent = `${nome} - ${qtd}x (R$ ${subtotal.toFixed(2).replace('.', ',')})`;
+          lista.appendChild(li);
+        }
+      });
+
+      totalSpan.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+
+    function limparCarrinho() {
+      document.querySelectorAll('.quantidade input').forEach(i => i.value = 0);
+      atualizarCarrinho();
+    }
+
+    function finalizarCompra() {
+      let mensagem = '🛒 *Pedido - GS Comércio*%0A%0A';
+      let total = 0;
+
+      document.querySelectorAll('.card').forEach(card => {
+        const nome = card.querySelector('.nome').innerText;
+        const preco = parseFloat(card.dataset.preco);
+        const qtd = parseInt(card.querySelector('input').value) || 0;
+
+        if (qtd > 0) {
+          const subtotal = preco * qtd;
+          total += subtotal;
+          mensagem += `• ${nome} - ${qtd}x (R$ ${subtotal.toFixed(2).replace('.', ',')})%0A`;
+        }
+      });
+
+      if (total === 0) {
+        alert('Selecione ao menos um produto para enviar o pedido.');
+        return;
+      }
+
+      mensagem += `%0A💰 *Total:* R$ ${total.toFixed(2).replace('.', ',')}`;
+
+      const telefone = '5599999999999';
+      const url = `https://wa.me/${telefone}?text=${mensagem}`;
+      window.open(url, '_blank');
+    }
+
+    function alterarQtd(botao, valor) {
+      const input = botao.parentElement.querySelector('input');
+      let qtd = parseInt(input.value) || 0;
+      qtd = Math.max(0, qtd + valor);
+      input.value = qtd;
+      atualizarCarrinho();
+    }
+
+    function pesquisarProduto() {
+      const termo = document.getElementById('campoPesquisa').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        const nome = card.querySelector('.nome').innerText.toLowerCase();
+        const tipo = card.querySelector('.tipo').innerText.toLowerCase();
+
+        if (nome.includes(termo) || tipo.includes(termo)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
